@@ -1,7 +1,9 @@
 export const MM_PER_CSS_PIXEL = 25.4 / 96;
+const SWIPE_PX_TO_EDGE = 300; // Downward travel from the center to either edge.
 export type Sample = { seconds: number; mm: number };
 export class Run {
   distance = 0;
+  lateral = 0; // -1 at the left edge, +1 at the right, independent of screen width.
   footLead = 0; // Neutral at 0, left foot forward at +1, right at -1.
   startedAt: number | null = null;
   finishedAt: number | null = null;
@@ -23,7 +25,7 @@ export class Run {
   }
   pause(now: number) { this.sample(now); this.paused = true; this.end(); }
   begin(id: number, side: number, y: number) {
-    if (this.startedAt === null || this.paused || this.finishedAt !== null || this.stroke || this.lastSide === side) return false;
+    if (this.startedAt === null || this.paused || this.finishedAt !== null || this.stroke) return false;
     this.stroke = { id, side, lastY: y, moved: false }; return true;
   }
   move(id: number, y: number, now: number) {
@@ -32,6 +34,11 @@ export class Run {
     if (delta <= 0) return;
     this.stroke.lastY = y;
     this.stroke.moved = true;
+    if (this.stroke.side === this.lastSide) {
+      const direction = this.stroke.side === 0 ? -1 : 1;
+      this.lateral = Math.max(-1, Math.min(1, this.lateral + direction * delta / SWIPE_PX_TO_EDGE));
+      return;
+    }
     const targetLead = this.stroke.side === 0 ? 1 : -1;
     const previousDistance = this.distance;
     this.advance(delta * MM_PER_CSS_PIXEL, now);

@@ -13,7 +13,59 @@ test('one missing page size rejects whole document, without viewer fallback',asy
 test('zero size, invalid unit and rotation are rejected',async()=>{for(const kind of ['size','unit','rotation']){const d=await PDFDocument.create();const p=d.addPage([72,144]);if(kind==='size')p.node.set(PDFName.of('MediaBox'),d.context.obj([0,0,0,144]));if(kind==='unit')p.node.set(PDFName.of('UserUnit'),PDFNumber.of(0));if(kind==='rotation')p.node.set(PDFName.of('Rotate'),PDFNumber.of(23));await assert.rejects(validatePaper(await d.save()),/Page 1:/);}});
 test('CropBox never shortens paper distance',async()=>{const d=await PDFDocument.create();const p=d.addPage([72,144]);p.setCropBox(10,10,20,20);const result=await validatePaper(await d.save());near(result.totalMm,144*MM_PER_UNIT);const copy=await PDFDocument.load(result.renderBytes);near(copy.getPage(0).getCropBox().height,144);});
 test('downward lanes are measured consistently and reverse jitter adds nothing',()=>{const a=new Run([1000]),b=new Run([1000]);a.resume(0);b.resume(0);a.begin(1,0,200);b.begin(1,1,200);a.move(1,296,1000);for(let y=201;y<=296;y++)b.move(1,y,1000);near(a.distance,25.4);near(a.distance,b.distance);a.move(1,250,1100);a.move(1,296,1200);near(a.distance,25.4);});
-test('fingers alternate and simultaneous strokes do not double-count',()=>{const r=new Run([1000]);r.resume(0);assert.equal(r.begin(1,0,100),true);assert.equal(r.begin(2,1,100),false);r.move(2,0,1000);near(r.distance,0);r.move(1,196,1000);r.end(1);assert.equal(r.begin(3,0,100),false);assert.equal(r.begin(4,1,100),true);r.move(4,196,2000);near(r.distance,50.8);});
+test('repeating a lane slides without advancing and overlapping touches are ignored', () => {
+  const run = new Run([30, 100]);
+  run.resume(0);
+  assert.ok(run.begin(1, 0, 100));
+  assert.equal(run.begin(2, 1, 100), false);
+  run.move(2, 196, 500);
+  near(run.distance, 0);
+  run.move(1, 196, 1000);
+  run.end(1);
+  near(run.lateral, 0);
+  assert.ok(run.begin(3, 0, 100));
+  run.move(3, 175, 1100);
+  near(run.lateral, -0.25);
+  run.move(3, 150, 1200);
+  run.move(3, 250, 1300);
+  run.end(3);
+  near(run.lateral, -0.5);
+  near(run.distance, 25.4);
+  assert.equal(run.splits.length, 0);
+  near(run.speed(2000), 0);
+  assert.ok(run.begin(4, 1, 100));
+  run.move(4, 196, 2100);
+  near(run.distance, 50.8);
+  near(run.lateral, -0.5);
+  assert.equal(run.splits.length, 1);
+});
+
+test('both edges stop sliding and switching lanes lets the runner leave the edge', () => {
+  const run = new Run([100]);
+  run.resume(0);
+  let id = 0;
+  function swipe(side: number, pixels: number) {
+    assert.ok(run.begin(++id, side, 0));
+    run.move(id, pixels, id * 100);
+    run.end(id);
+  }
+  swipe(1, 96);
+  swipe(1, 150);
+  near(run.lateral, 0.5);
+  swipe(1, 180);
+  swipe(1, 100);
+  near(run.lateral, 1);
+  run.pause(410);
+  run.resume(450);
+  swipe(0, 96);
+  near(run.lateral, 1);
+  swipe(0, 150);
+  near(run.lateral, 0.5);
+  swipe(0, 500);
+  swipe(0, 100);
+  near(run.lateral, -1);
+  near(run.distance, 50.8);
+});
 test('pause counts toward total time and page splits; finish freezes the clock',()=>{const r=new Run([10,20]);r.resume(100);r.advance(10,1100);r.pause(2100);near(r.time(9999),9899);assert.equal(r.begin(1,0,100),false);r.advance(20,9999);near(r.distance,10);near(r.speed(9999),0);r.resume(10100);r.advance(999,11100);near(r.distance,30);near(r.time(99999),11000);assert.equal(r.splits.length,2);near(r.splits[1].seconds,10);near(r.splits.reduce((a,b)=>a+b.seconds,0),11);r.resume(100000);near(r.time(200000),11000);});
 test('wall time includes phone sleep without animation frames or samples',()=>{const r=new Run([100]);near(r.time(1000),0);r.resume(1000);r.pause(2000);near(r.time(62000),61000);r.resume(62000);r.advance(100,63000);near(r.time(99000),62000);near(r.distance/r.time(99000)*3.6,100/62000*3.6);});
 test('repeated pause and resume never reset the race clock',()=>{const r=new Run([100]);r.resume(0);r.pause(1000);r.pause(2000);r.resume(4000);r.resume(5000);r.pause(6000);near(r.time(7000),7000);r.resume(8000);r.advance(100,10000);near(r.time(20000),10000);});
@@ -49,8 +101,9 @@ test('the runner holds its pose until another movement earns distance', () => {
   run.move(1, 150, 300);
   run.move(2, 250, 400);
   run.end(1);
-  assert.equal(run.begin(2, 0, 100), false);
+  assert.equal(run.begin(2, 0, 100), true);
   run.move(2, 250, 500);
+  run.end(2);
   run.begin(3, 1, 100);
   run.end(3);
   run.sample(1000);

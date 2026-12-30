@@ -1,0 +1,82 @@
+.reviewer {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.reviewer > svg { width: clamp(92px, 30vw, 138px); height: auto; }
+.review-note {
+  position: relative;
+  width: min(57vw, 275px);
+  margin-bottom: 19px;
+  padding: 13px 17px;
+  background: #fffdf9;
+  border: 1px solid #d9cfe6;
+  border-radius: 15px 15px 15px 3px;
+  font: italic 17px/1.3 Georgia, serif;
+}
+.review-note::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 14px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: inherit;
+  border: inherit;
+  border-width: 0 0 1px 1px;
+}
+.review-author {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: bold 10px monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: var(--purple);
+  margin-bottom: 6px;
+}
+#review-text { display: block; min-height: 2lh; }
+.reviewer:is(:hover, :focus-visible) .review-note { border-color: var(--purple); }
+.reviewer:active .review-note { background: var(--light); }
+@media (max-width: 500px) {
+  .review-note { padding: 11px 12px; font-size: 15px; margin-bottom: 10px; }
+  #review-text { min-height: 3lh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .owl-head { transform-origin: 58px 70px; animation: scrutinize 5s infinite; }
+  .owl-eyes { transform-origin: 0 50px; animation: blink 5s infinite; }
+  .owl-pen { animation: scribble 5s infinite; }
+  .owl-mark { stroke-dasharray: 42; animation: markup 5s infinite; }
+  .review-author svg { transition: transform .35s; }
+  .reviewer:hover .review-author svg { transform: rotate(180deg); }
+}
+@keyframes scrutinize {
+  0%, 42%, 100% { transform: translateY(3px) rotate(4deg); }
+  52%, 85% { transform: translateY(-2px) rotate(-7deg); }
+}
+@keyframes blink {
+  0%, 42%, 47%, 86%, 91%, 100% { transform: scaleY(1); }
+  45%, 89% { transform: scaleY(.05); }
+  52%, 82% { transform: translate(-3px,-5px); }
+}
+@keyframes scribble {
+  0%, 10%, 100% { transform: translate(0,-6px); }
+  14% { transform: translate(0,0); }
+  18% { transform: translate(5px,-3px); }
+  21% { transform: translate(4px,1px); }
+  26% { transform: translate(13px,-3px); }
+  29% { transform: translate(12px,1px); }
+  34% { transform: translate(20px,-2px); }
+  40%, 85% { transform: translate(9px,-9px); }
+}
+@keyframes markup {
+  0%, 14%, 100% { stroke-dashoffset: 42; opacity: 1; }
+  36%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  94% { stroke-dashoffset: 0; opacity: 0; }
+}
