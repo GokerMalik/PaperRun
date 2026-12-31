@@ -25,18 +25,18 @@ test('repeating a lane slides without advancing and overlapping touches are igno
   near(run.lateral, 0);
   assert.ok(run.begin(3, 0, 100));
   run.move(3, 175, 1100);
-  near(run.lateral, -0.25);
+  near(run.lateral, -0.025);
   run.move(3, 150, 1200);
   run.move(3, 250, 1300);
   run.end(3);
-  near(run.lateral, -0.5);
+  near(run.lateral, -0.05);
   near(run.distance, 25.4);
   assert.equal(run.splits.length, 0);
   near(run.speed(2000), 0);
   assert.ok(run.begin(4, 1, 100));
   run.move(4, 196, 2100);
   near(run.distance, 50.8);
-  near(run.lateral, -0.5);
+  near(run.lateral, -0.05);
   assert.equal(run.splits.length, 1);
 });
 
@@ -51,18 +51,18 @@ test('both edges stop sliding and switching lanes lets the runner leave the edge
   }
   swipe(1, 96);
   swipe(1, 150);
-  near(run.lateral, 0.5);
-  swipe(1, 180);
+  near(run.lateral, 0.05);
+  for (let i = 1; i < 20; i++) swipe(1, 150);
+  near(run.lateral, 1);
   swipe(1, 100);
   near(run.lateral, 1);
-  run.pause(410);
-  run.resume(450);
+  run.pause(id * 100 + 10);
+  run.resume(id * 100 + 50);
   swipe(0, 96);
   near(run.lateral, 1);
   swipe(0, 150);
-  near(run.lateral, 0.5);
-  swipe(0, 500);
-  swipe(0, 100);
+  near(run.lateral, 0.95);
+  for (let i = 0; i < 40; i++) swipe(0, 150);
   near(run.lateral, -1);
   near(run.distance, 50.8);
 });
@@ -111,4 +111,79 @@ test('the runner holds its pose until another movement earns distance', () => {
   run.move(3, 250, 3000);
   run.resume(4000);
   near(run.footLead, pose);
+});
+
+test('laser overlap uses the body and solid beam, including at the paper edges', () => {
+  const run = new Run([300]);
+  run.resume(0);
+  run.advance(120, 1000);
+  for (const side of [-1, 0, 1]) {
+    run.lateral = side;
+    const center = side * 129; // 300px paper minus the 42px sprite
+    near(run.runnerOffset(300), center);
+    assert.equal(run.laserHit(center - 14, 300, 1100), false);
+    assert.equal(run.laserHit(center + 13.5, 300, 1200), true);
+    near(run.lateral, side);
+  }
+  near(run.distance, 60);
+  near(run.speed(1800), 0);
+});
+
+test('knockback stops at the start and ignores paused or completed runs', () => {
+  const run = new Run([100]);
+  assert.equal(run.laserHit(0, 300, 0), false);
+  run.resume(0);
+  run.advance(7, 100);
+  run.pause(200);
+  assert.equal(run.laserHit(0, 300, 300), false);
+  run.resume(400);
+  assert.equal(run.laserHit(0, 300, 500), true);
+  near(run.distance, 0);
+  assert.deepEqual(run.lastHit, { at: 500, mm: 7 });
+  run.advance(100, 1000);
+  assert.equal(run.laserHit(0, 300, 1100), false);
+  near(run.distance, 100);
+});
+
+test('knockback reopens crossed pages and preserves the total elapsed time', () => {
+  const run = new Run([50, 10, 5, 40]);
+  run.resume(0);
+  run.advance(50, 1000);
+  run.advance(20, 2000);
+  assert.equal(run.splits.length, 3);
+  run.laserHit(0, 300, 2500);
+  near(run.distance, 50);
+  assert.equal(run.splits.length, 1);
+  run.advance(10, 4000);
+  run.advance(5, 5000);
+  run.advance(40, 7000);
+  assert.deepEqual(run.splits.map(s => s.seconds), [1, 3, 1, 2]);
+  near(run.time(8000), 7000);
+});
+
+test('a hit slides across a page boundary while applying the penalty immediately', () => {
+  const run = new Run([100, 100]);
+  run.resume(0);
+  run.advance(110, 900);
+  run.laserHit(0, 300, 1000);
+  near(run.distance, 90);
+  near(run.displayDistance(1000), 110);
+  assert.ok(run.displayDistance(1100) > 100);
+  near(run.displayDistance(1180), 95);
+  near(run.displayDistance(1360), 90);
+  near(run.displayDistance(2000), 90);
+});
+
+test('overlapping hits keep the slide continuous and allow forward input', () => {
+  const run = new Run([200]);
+  run.resume(0);
+  run.advance(100, 900);
+  run.laserHit(0, 300, 1000);
+  const midSlide = run.displayDistance(1100);
+  run.laserHit(0, 300, 1100);
+  near(run.displayDistance(1100), midSlide);
+  near(run.distance, 60);
+  run.advance(5, 1200);
+  near(run.displayDistance(1460), 65);
+  near(run.distance, 65);
 });

@@ -1,0 +1,13 @@
+PaperRun sprite strips · built-in image_gen
+References in order: src/assets/runner-stride.webp and design/runners/lineup.png
+Each prompt combines this template with the matching character description below.
+
+Create a single transparent wide 3:1 landscape running game sprite strip. First reference is the exact camera, poses and layout template. Second reference is ONLY for character design. Replace the athlete in ALL FOUR poses by ONE SAME character from the lineup: [character]. Four separate full body drawings in ONE horizontal row, equal spaced centers at 12.5%,37.5%,62.5%,87.5%. Steep top-down front camera looking down on crown, shoulders and shoes, running toward bottom of screen, NOT side view. Exactly match the first reference's sequence: 1 stationary ready, arms hanging down and feet level; 2 passing position feet close together knees flexed; 3 knee on VIEWER RIGHT raised high, shoe tucked underneath knee, opposite foot lower; 4 full long stride with shoe on VIEWER RIGHT reaching DOWN to plant and viewer LEFT arm pumping forward, viewer left shoe trailing high behind. DO NOT alternate sides; this is a half cycle. Head centered at identical height and size in each cell. Compact expressive manga design, thick crisp dark plum ink, bold cel shading, legible at 42px. Fully transparent negative space, plenty of clear gap between figures. No cropping, shadows on ground, borders, numbers or text.
+
+nikki.webp — FIRST character, Nikki: blue high ponytail and anime bangs, coral hoodie, navy track pants with side stripe, aqua shoes, modest sporty clothing
+hanna.webp — SECOND, Hanna: blonde wavy hair, teal long sleeve sweatshirt and charcoal joggers, yellow shoes. Base outfit only, OMIT apron and straps entirely.
+author-gpt.webp — THIRD, AuthorGPT: cute small white robot with rounded white head, dark screen with glowing cyan eyes and smile, purple joint caps and white violet boots
+bob.webp — FOURTH, Bob: green alien with two short antennae, big black almond eyes, purple striped tracksuit and violet shoes
+jack.webp — FIFTH, Jack: young white adult man, messy chestnut hair, yellow T-shirt, blue jeans, red sneakers
+returning-phd-2.webp — SIXTH, Returning PhD-2: old man with bald crown, white tufts at sides, white moustache, brick red zipped tracksuit jacket with white stripes, charcoal track pants, dark shoes
+returning-phd-1.webp — SEVENTH, Returning PhD-1: elderly woman with silver grey bun, round glasses, lilac purple cardigan and cream undershirt, teal trousers, lavender trainers

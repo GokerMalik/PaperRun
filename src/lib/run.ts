@@ -1,9 +1,16 @@
 export const MM_PER_CSS_PIXEL = 25.4 / 96;
-const SWIPE_PX_TO_EDGE = 300; // Downward travel from the center to either edge.
+const SWIPE_PX_TO_EDGE = 3000; // Downward travel from the center to either edge.
+export const RUNNER_WIDTH = 42;
+export const LASER_WIDTH = 9;
+const HITBOX_WIDTH = 18; // Body only, excluding arms and transparent sprite padding.
+const KNOCKBACK_MM = 20;
+const SLIDE_MS = 360;
 export type Sample = { seconds: number; mm: number };
 export class Run {
   distance = 0;
   lateral = 0; // -1 at the left edge, +1 at the right, independent of screen width.
+  lastHit: { at: number; mm: number } | null = null;
+  private slideOffset = 0;
   footLead = 0; // Neutral at 0, left foot forward at +1, right at -1.
   startedAt: number | null = null;
   finishedAt: number | null = null;
@@ -24,6 +31,37 @@ export class Run {
     this.sample(now);
   }
   pause(now: number) { this.sample(now); this.paused = true; this.end(); }
+  runnerOffset(paperWidth: number) {
+    return this.lateral * (paperWidth - RUNNER_WIDTH) / 2;
+  }
+  // Charge the penalty immediately, but ease the paper back under the runner.
+  displayDistance(now: number) {
+    if (!this.lastHit) return this.distance;
+    const remaining = Math.max(0, 1 - Math.max(0, now - this.lastHit.at) / SLIDE_MS);
+    return Math.min(this.total, this.distance + this.slideOffset * remaining ** 2);
+  }
+  // Both positions are measured in CSS pixels from the center of the paper.
+  laserHit(beamOffset: number, paperWidth: number, now: number) {
+    if (this.paused || this.startedAt === null || this.finishedAt !== null) return false;
+    if (Math.abs(beamOffset - this.runnerOffset(paperWidth)) > (HITBOX_WIDTH + LASER_WIDTH) / 2) return false;
+
+    const mm = Math.min(KNOCKBACK_MM, this.distance);
+    // Carry any unfinished slide into a second hit without a visual jump.
+    this.slideOffset = this.displayDistance(now) - this.distance + mm;
+    this.lastHit = { at: now, mm };
+    this.distance -= mm;
+    // Re-crossed pages must get a new split, including the time lost to the hit.
+    let boundary = 0;
+    for (const split of this.splits) {
+      boundary += split.mm;
+      if (boundary > this.distance + 1e-8) {
+        this.splits.length = split.page - 1;
+        break;
+      }
+    }
+    this.sample(now);
+    return true;
+  }
   begin(id: number, side: number, y: number) {
     if (this.startedAt === null || this.paused || this.finishedAt !== null || this.stroke) return false;
     this.stroke = { id, side, lastY: y, moved: false }; return true;
@@ -75,7 +113,7 @@ export class Run {
     if (this.startedAt === null || this.paused || this.finishedAt !== null) return 0;
     const seconds = this.time(now) / 1000;
     const reference = this.samples.findLast(s => s.seconds <= seconds - .7) ?? this.samples[0];
-    return seconds > reference.seconds ? (this.distance - reference.mm) / (seconds - reference.seconds) * .0036 : 0;
+    return seconds > reference.seconds ? Math.max(0, this.distance - reference.mm) / (seconds - reference.seconds) * .0036 : 0;
   }
 }
 export function clock(ms: number) {

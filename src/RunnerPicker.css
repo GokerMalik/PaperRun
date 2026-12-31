@@ -1,0 +1,61 @@
+.runner-picker {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.picker-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #675977;
+  font: 10px monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.picker-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 290px;
+  margin: 6px auto 8px;
+}
+.picker-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 1px solid #d5cddd;
+  border-radius: 50%;
+  color: var(--purple);
+  touch-action: manipulation;
+}
+.picker-controls button:is(:hover, :focus-visible) { background: var(--light); }
+.picker-controls button:active { background: var(--purple); color: white; }
+.runner-portrait {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--light);
+}
+.runner-portrait > div {
+  width: 78px;
+  height: 104px;
+  margin-top: -4px;
+  background: right top / 400% 100% no-repeat;
+}
+.runner-picker strong { font-size: 16px; }
+.runner-lines {
+  /* Let the longest quote set the height so the controls stay put. */
+  display: grid;
+  align-items: center;
+  margin: 4px auto 0;
+  max-width: 340px;
+  color: #655975;
+  font: italic 14px/1.35 Georgia, serif;
+  text-wrap: balance;
+}
+.runner-lines p { grid-area: 1 / 1; }
+.runner-lines [aria-hidden="true"] { visibility: hidden; }

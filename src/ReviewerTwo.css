@@ -1,0 +1,67 @@
+.reviewer-two {
+  position: fixed;
+  z-index: 15;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 50%;
+  width: 0;
+  pointer-events: none;
+  user-select: none;
+  --size: 40px; /* 100 × 140 viewBox renders at the runner’s 56px height. */
+  --eyes: calc(var(--size) * .99);
+  --laser: #ff244f;
+}
+.reviewer-two svg {
+  display: block;
+  width: var(--size);
+  margin-left: calc(var(--size) / -2);
+  filter: drop-shadow(0 1px 1px #fff);
+}
+.reviewer-two .professor { transform-origin: 50px 70px; }
+.reviewer-two[data-phase="walk"] .professor { transform: scaleX(var(--facing)); }
+.professor-arm { transform-origin: 73px 70px; }
+.far-leg { transform-origin: 42px 95px; }
+.near-leg { transform-origin: 58px 95px; }
+.adjust-glasses, .review-beam, .review-spark { display: none; }
+.reviewer-two:is([data-phase="charge"],[data-phase="fire"]) .adjust-glasses { display: block; }
+.reviewer-two:is([data-phase="charge"],[data-phase="fire"]) .professor-arm { display: none; }
+.reviewer-two:is([data-phase="charge"],[data-phase="fire"]) .professor-lens {
+  fill: var(--laser);
+  filter: drop-shadow(0 0 4px #ff244f);
+}
+.review-beam, .review-spark {
+  position: absolute;
+  bottom: var(--eyes);
+  transform: translateX(-50%);
+}
+.review-beam { height: 100vh; }
+[data-phase="charge"] .review-beam {
+  display: block;
+  border-left: 2px dashed #db204b99;
+}
+[data-phase="fire"] .review-beam {
+  display: block;
+  width: var(--laser-width);
+  background: #fff7db;
+  border-inline: 2px solid var(--laser);
+  box-shadow: 0 0 6px 2px var(--laser), 0 0 18px 4px #ff245899;
+}
+[data-phase="fire"] .review-spark {
+  display: block;
+  width: 14px;
+  height: 8px;
+  border-radius: 50%;
+  margin-bottom: -4px;
+  background: white;
+  box-shadow: 0 0 5px 3px var(--laser);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-phase="walk"] :is(.far-leg,.near-leg,.professor-arm) {
+    animation: reviewer-stride .36s ease-in-out infinite alternate;
+  }
+  [data-phase="walk"] .near-leg { animation-direction: alternate-reverse; }
+  [data-phase="walk"] .professor-body { animation: reviewer-bob .36s ease-in-out infinite; }
+  [data-phase="charge"] .professor-lens { animation: reviewer-charge .8s ease-in forwards; }
+}
+@keyframes reviewer-stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes reviewer-bob { 50% { transform: translateY(-3px); } }
+@keyframes reviewer-charge { from { fill: #ff9a76; } to { fill: #fff; } }
