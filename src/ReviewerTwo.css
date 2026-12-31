@@ -60,7 +60,7 @@
   }
   [data-phase="walk"] .near-leg { animation-direction: alternate-reverse; }
   [data-phase="walk"] .professor-body { animation: reviewer-bob .36s ease-in-out infinite; }
-  [data-phase="charge"] .professor-lens { animation: reviewer-charge .8s ease-in forwards; }
+  [data-phase="charge"] .professor-lens { animation: reviewer-charge var(--charge-time) ease-in forwards; }
 }
 @keyframes reviewer-stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 @keyframes reviewer-bob { 50% { transform: translateY(-3px); } }

@@ -3,7 +3,7 @@ import { LASER_WIDTH, type Run } from './lib/run';
 import './ReviewerTwo.css';
 
 type Phase = 'walk' | 'charge' | 'fire' | 'recover';
-const duration = { charge: 800, fire: 400, recover: 500 };
+const duration = { charge: 1200, fire: 400, recover: 500 };
 
 function destination(x: number, runner: number) {
   // Positions are fractions of the paper width. Lock aim before walking.
@@ -71,7 +71,8 @@ export function ReviewerTwo({ run, paperWidth, startX, delayMs }: ReviewerProps)
     return () => cancelAnimationFrame(frame);
   }, [run, paused, paperWidth]);
 
-  return <div ref={actor} className="reviewer-two" hidden={paused} aria-hidden="true">
+  return <div ref={actor} className="reviewer-two" hidden={paused} aria-hidden="true"
+    style={{ '--charge-time': `${duration.charge}ms` } as CSSProperties}>
     <div className="review-beam" style={{ '--laser-width': `${LASER_WIDTH}px` } as CSSProperties} />
     <svg viewBox="0 0 100 140" stroke="#291f35" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
       <ellipse cx="50" cy="135" rx="39" ry="4" fill="#332542" opacity=".18" stroke="none"/>

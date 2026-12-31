@@ -1,5 +1,5 @@
 export const MM_PER_CSS_PIXEL = 25.4 / 96;
-const SWIPE_PX_TO_EDGE = 1500; // Downward travel from the center to either edge.
+const SWIPE_PX_TO_EDGE = 1000; // Downward travel from the center to either edge.
 export const RUNNER_WIDTH = 42;
 export const LASER_WIDTH = 9;
 const HITBOX_WIDTH = 18; // Body only, excluding arms and transparent sprite padding.
@@ -50,15 +50,6 @@ export class Run {
     this.slideOffset = this.displayDistance(now) - this.distance + mm;
     this.lastHit = { at: now, mm };
     this.distance -= mm;
-    // Re-crossed pages must get a new split, including the time lost to the hit.
-    let boundary = 0;
-    for (const split of this.splits) {
-      boundary += split.mm;
-      if (boundary > this.distance + 1e-8) {
-        this.splits.length = split.page - 1;
-        break;
-      }
-    }
     this.sample(now);
     return true;
   }
@@ -99,6 +90,7 @@ export class Run {
     let boundary = 0;
     this.heights.forEach((height, page) => {
       boundary += height;
+      // Only the first crossing counts. Recovery time belongs to the next unfinished page.
       if (this.distance >= boundary - 1e-8 && this.splits.length === page) {
         const prior = this.splits.reduce((sum, split) => sum + split.seconds, 0);
         this.splits.push({ page: page + 1, seconds: seconds - prior, mm: height });

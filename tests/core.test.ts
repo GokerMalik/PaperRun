@@ -25,18 +25,18 @@ test('repeating a lane slides without advancing and overlapping touches are igno
   near(run.lateral, 0);
   assert.ok(run.begin(3, 0, 100));
   run.move(3, 175, 1100);
-  near(run.lateral, -0.05);
+  near(run.lateral, -0.075);
   run.move(3, 150, 1200);
   run.move(3, 250, 1300);
   run.end(3);
-  near(run.lateral, -0.1);
+  near(run.lateral, -0.15);
   near(run.distance, 25.4);
   assert.equal(run.splits.length, 0);
   near(run.speed(2000), 0);
   assert.ok(run.begin(4, 1, 100));
   run.move(4, 196, 2100);
   near(run.distance, 50.8);
-  near(run.lateral, -0.1);
+  near(run.lateral, -0.15);
   assert.equal(run.splits.length, 1);
 });
 
@@ -51,8 +51,8 @@ test('both edges stop sliding and switching lanes lets the runner leave the edge
   }
   swipe(1, 96);
   swipe(1, 150);
-  near(run.lateral, 0.1);
-  for (let i = 1; i < 10; i++) swipe(1, 150);
+  near(run.lateral, 0.15);
+  for (let i = 1; i < 7; i++) swipe(1, 150);
   near(run.lateral, 1);
   swipe(1, 100);
   near(run.lateral, 1);
@@ -61,8 +61,8 @@ test('both edges stop sliding and switching lanes lets the runner leave the edge
   swipe(0, 96);
   near(run.lateral, 1);
   swipe(0, 150);
-  near(run.lateral, 0.9);
-  for (let i = 0; i < 20; i++) swipe(0, 150);
+  near(run.lateral, 0.85);
+  for (let i = 0; i < 13; i++) swipe(0, 150);
   near(run.lateral, -1);
   near(run.distance, 50.8);
 });
@@ -145,19 +145,23 @@ test('knockback stops at the start and ignores paused or completed runs', () => 
   near(run.distance, 100);
 });
 
-test('knockback reopens crossed pages and preserves the total elapsed time', () => {
+test('rerunning completed pages adds time only to the next unfinished page', () => {
   const run = new Run([50, 10, 5, 40]);
   run.resume(0);
   run.advance(50, 1000);
-  run.advance(20, 2000);
-  assert.equal(run.splits.length, 3);
+  run.advance(10, 1500);
+  run.advance(10, 2000);
+  const completed = run.splits.map(split => ({ ...split }));
   run.laserHit(0, 300, 2500);
   near(run.distance, 50);
-  assert.equal(run.splits.length, 1);
+  assert.deepEqual(run.splits, completed);
   run.advance(10, 4000);
   run.advance(5, 5000);
+  assert.deepEqual(run.splits, completed);
   run.advance(40, 7000);
-  assert.deepEqual(run.splits.map(s => s.seconds), [1, 3, 1, 2]);
+  assert.deepEqual(run.splits.map(s => s.seconds), [1, 0.5, 0.5, 5]);
+  assert.deepEqual(run.splits.map(s => s.mm), [50, 10, 5, 40]);
+  near(run.distance, 105);
   near(run.time(8000), 7000);
 });
 
@@ -216,5 +220,5 @@ test('sideways dodges still work while alternating swipes cannot fight a hit', (
     run.end(id);
   }
   near(run.distance, 60);
-  near(run.lateral, -0.1);
+  near(run.lateral, -0.15);
 });
