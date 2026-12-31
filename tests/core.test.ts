@@ -25,18 +25,18 @@ test('repeating a lane slides without advancing and overlapping touches are igno
   near(run.lateral, 0);
   assert.ok(run.begin(3, 0, 100));
   run.move(3, 175, 1100);
-  near(run.lateral, -0.025);
+  near(run.lateral, -0.05);
   run.move(3, 150, 1200);
   run.move(3, 250, 1300);
   run.end(3);
-  near(run.lateral, -0.05);
+  near(run.lateral, -0.1);
   near(run.distance, 25.4);
   assert.equal(run.splits.length, 0);
   near(run.speed(2000), 0);
   assert.ok(run.begin(4, 1, 100));
   run.move(4, 196, 2100);
   near(run.distance, 50.8);
-  near(run.lateral, -0.05);
+  near(run.lateral, -0.1);
   assert.equal(run.splits.length, 1);
 });
 
@@ -51,8 +51,8 @@ test('both edges stop sliding and switching lanes lets the runner leave the edge
   }
   swipe(1, 96);
   swipe(1, 150);
-  near(run.lateral, 0.05);
-  for (let i = 1; i < 20; i++) swipe(1, 150);
+  near(run.lateral, 0.1);
+  for (let i = 1; i < 10; i++) swipe(1, 150);
   near(run.lateral, 1);
   swipe(1, 100);
   near(run.lateral, 1);
@@ -61,8 +61,8 @@ test('both edges stop sliding and switching lanes lets the runner leave the edge
   swipe(0, 96);
   near(run.lateral, 1);
   swipe(0, 150);
-  near(run.lateral, 0.95);
-  for (let i = 0; i < 40; i++) swipe(0, 150);
+  near(run.lateral, 0.9);
+  for (let i = 0; i < 20; i++) swipe(0, 150);
   near(run.lateral, -1);
   near(run.distance, 50.8);
 });
@@ -174,7 +174,7 @@ test('a hit slides across a page boundary while applying the penalty immediately
   near(run.displayDistance(2000), 90);
 });
 
-test('overlapping hits keep the slide continuous and allow forward input', () => {
+test('overlapping hits keep the slide continuous and restart the forward lock', () => {
   const run = new Run([200]);
   run.resume(0);
   run.advance(100, 900);
@@ -183,7 +183,38 @@ test('overlapping hits keep the slide continuous and allow forward input', () =>
   run.laserHit(0, 300, 1100);
   near(run.displayDistance(1100), midSlide);
   near(run.distance, 60);
-  run.advance(5, 1200);
+  run.advance(5, 1459);
+  near(run.distance, 60);
+  run.advance(5, 1460);
   near(run.displayDistance(1460), 65);
   near(run.distance, 65);
+});
+
+test('a running swipe cannot cancel knockback or bank distance for later', () => {
+  const run = new Run([200]);
+  run.resume(0);
+  run.begin(1, 0, 0);
+  run.move(1, 96, 900);
+  const pose = run.footLead;
+  run.laserHit(0, 300, 1000);
+  run.move(1, 192, 1100);
+  run.move(1, 240, 1359);
+  near(run.distance, 5.4);
+  near(run.footLead, pose);
+  run.move(1, 264, 1360);
+  near(run.distance, 5.4 + 6.35);
+});
+
+test('sideways dodges still work while alternating swipes cannot fight a hit', () => {
+  const run = new Run([200]);
+  run.resume(0);
+  run.advance(80, 900);
+  run.laserHit(0, 300, 1000);
+  for (const [id, side] of [[1, 0], [2, 1], [3, 0], [4, 0]]) {
+    run.begin(id, side, 0);
+    run.move(id, 150, 1000 + id * 75);
+    run.end(id);
+  }
+  near(run.distance, 60);
+  near(run.lateral, -0.1);
 });

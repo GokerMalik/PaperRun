@@ -1,5 +1,5 @@
 export const MM_PER_CSS_PIXEL = 25.4 / 96;
-const SWIPE_PX_TO_EDGE = 3000; // Downward travel from the center to either edge.
+const SWIPE_PX_TO_EDGE = 1500; // Downward travel from the center to either edge.
 export const RUNNER_WIDTH = 42;
 export const LASER_WIDTH = 9;
 const HITBOX_WIDTH = 18; // Body only, excluding arms and transparent sprite padding.
@@ -92,6 +92,8 @@ export class Run {
   }
   advance(mm: number, now: number) {
     if (this.startedAt === null || this.paused || this.finishedAt !== null || !Number.isFinite(mm) || mm <= 0) return;
+    // move() still consumes the swipe, so blocked travel cannot accumulate.
+    if (this.lastHit && now - this.lastHit.at < SLIDE_MS) return;
     this.distance = Math.min(this.total, this.distance + mm);
     const seconds = this.time(now) / 1000;
     let boundary = 0;
